@@ -38,6 +38,16 @@ const Login = () => {
     }
   }, [location.state]);
 
+  useEffect(() => {
+  if (!infoMessage) return;
+
+  const timer = setTimeout(() => {
+    setInfoMessage('');
+  }, 3000);
+
+  return () => clearTimeout(timer);
+}, [infoMessage]);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -47,57 +57,64 @@ const Login = () => {
     if (notRegistered) setNotRegistered(false);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.email || !formData.password) {
-      setError('Please fill in both email and password');
-      return;
-    }
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    setSubmitting(true);
-    setError('');
-    setInfoMessage('');
-    setNotRegistered(false);
+  if (!formData.email || !formData.password) {
+    setError('Please fill in both email and password');
+    return;
+  }
 
-    try {
-  await login(formData.email, formData.password);
-
-  // Remove any previous notification
+  // Clear previous registration notifications
+  toast.dismiss('registration-success');
   toast.dismiss();
 
-  // Show login success only once
-  toast.success('Welcome back! Logged in successfully.', {
-    toastId: 'login-success',
-    autoClose: 2000,
-    closeOnClick: true,
-    pauseOnHover: false,
-    pauseOnFocusLoss: false
-  });
+  setSubmitting(true);
+  setError('');
+  setInfoMessage('');
+  setNotRegistered(false);
 
-    setTimeout(() => {
-    toast.dismiss('login-success');
-  }, 2000);
+  try {
+    await login(formData.email, formData.password);
 
-  navigate(from, { replace: true });
-} catch (err) {
-      const isNotRegistered =
-        err.response?.data?.notRegistered ||
-        err.response?.status === 404 ||
-        (err.response?.data?.error && err.response?.data?.error.toLowerCase().includes('register first'));
+    // Clear any remaining notifications
+    toast.dismiss();
 
-      if (isNotRegistered) {
-        setNotRegistered(true);
-        setError('No account found with this email. Please register first.');
-        toast.error('Account not registered. Please register first.');
-      } else {
-        const msg = err.response?.data?.message || err.response?.data?.error || 'Invalid credentials. Please try again.';
-        setError(msg);
-        toast.error(msg);
-      }
-    } finally {
-      setSubmitting(false);
+    toast.success('Welcome back! Logged in successfully.', {
+      toastId: 'login-success',
+      autoClose: 2000,
+      closeOnClick: true,
+      pauseOnHover: false,
+      pauseOnFocusLoss: false,
+    });
+
+    navigate(from, { replace: true });
+  } catch (err) {
+    const isNotRegistered =
+      err.response?.data?.notRegistered ||
+      err.response?.status === 404 ||
+      (err.response?.data?.error &&
+        err.response.data.error.toLowerCase().includes('register first'));
+
+    if (isNotRegistered) {
+      setNotRegistered(true);
+      setError('No account found with this email. Please register first.');
+      toast.error('Account not registered. Please register first.');
+    } else {
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Invalid credentials. Please try again.';
+
+      setError(msg);
+      toast.error(msg);
     }
-  };
+  } finally {
+    setSubmitting(false);
+  }
+};
+
 
   return (
     <div className="auth-page">
