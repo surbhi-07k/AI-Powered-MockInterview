@@ -11,6 +11,7 @@ const resumeRoutes = require('./routes/resumeRoutes');
 const interviewRoutes = require('./routes/interviewRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const readinessRoutes = require('./routes/readinessRoutes');
+const skillAssessmentRoutes = require('./routes/skillAssessmentRoutes');
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.get('/', (req, res) => {
       interview: '/api/interview',
       analytics: '/api/analytics',
       readiness: '/api/readiness',
+      skillAssessment: '/api/skill-assessment',
     },
   });
 });
@@ -58,7 +60,7 @@ app.use('/api/resume', resumeRoutes);
 app.use('/api/interview', interviewRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/readiness', readinessRoutes);
-
+app.use('/api/skill-assessment', skillAssessmentRoutes);
 
 // Catch-all 404 handler for unknown routes
 app.use('*', (req, res) => {

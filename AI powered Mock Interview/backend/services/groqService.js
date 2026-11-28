@@ -513,6 +513,7 @@ All list fields must be arrays of strings.`,
 
 
 module.exports = {
+  safeGroqChat,
   analyzeResume,
   generateQuestion,
   evaluateAnswer,
