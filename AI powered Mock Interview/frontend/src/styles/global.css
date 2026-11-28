@@ -762,22 +762,50 @@ a:hover {
   background: #477d83;
 }
 
+
 /* =========================================================
    14. TOASTIFY
 ========================================================= */
 
-.Toastify__toast-theme--dark {
-  color: var(--text-primary) !important;
-
-  background: rgba(246,248,249,0.96) !important;
-
-  border: 1px solid rgba(69,91,108,0.16);
+.Toastify__toast {
+  color: #263746 !important;
+  background: rgba(246, 248, 249, 0.97) !important;
+  border: 1px solid rgba(69, 91, 108, 0.16);
   border-radius: var(--radius-md) !important;
-
   box-shadow: var(--shadow-card);
-
   backdrop-filter: blur(16px);
+  pointer-events: auto !important;
 }
+
+/* Toast message */
+.Toastify__toast-body {
+  color: #263746 !important;
+  pointer-events: auto !important;
+}
+
+/* Close button */
+.Toastify__close-button {
+  opacity: 0.75 !important;
+  color: #263746 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  align-self: flex-start;
+}
+
+.Toastify__close-button:hover {
+  opacity: 1 !important;
+}
+
+/* Toast container */
+.Toastify__toast-container {
+  z-index: 999999 !important;
+  pointer-events: none;
+}
+
+.Toastify__toast-container .Toastify__toast {
+  pointer-events: auto !important;
+}
+
 
 /* =========================================================
    15. COMMON INTERACTION
@@ -1387,9 +1415,6 @@ select:focus {
   }
 }
 
-.Toastify__toast {
-  animation: toastPoseEnter 400ms var(--motion-snappy) both;
-}
 
 /* 11. Smooth mobile drawer entrance */
 @keyframes drawerPoseEnter {
