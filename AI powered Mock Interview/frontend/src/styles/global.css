@@ -1,0 +1,1435 @@
+
+/* =========================================================
+   AI POWERED MOCK INTERVIEW
+   PROFESSIONAL CINEMATIC THEME
+   Slate | Muted Teal | Lavender | Champagne
+   CSS-only update. Existing class names preserved.
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   1. GLOBAL THEME VARIABLES
+========================================================= */
+
+:root {
+  --bg-primary: #dfe6eb;
+  --bg-secondary: #e9eef2;
+  --bg-tertiary: #f1f4f6;
+
+  --bg-card: rgba(247, 249, 250, 0.88);
+  --bg-card-hover: rgba(252, 253, 253, 0.97);
+
+  --primary: #477d83;
+  --primary-dark: #35666d;
+  --secondary: #827b9b;
+
+  --accent: #b58b61;
+  --accent-2: #668e83;
+
+  --warning: #b9823f;
+  --error: #bd626b;
+
+  --text-primary: #263746;
+  --text-secondary: #536575;
+  --text-muted: #748391;
+
+  --border-color: rgba(69, 91, 108, 0.17);
+  --glass: rgba(249, 251, 252, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.82);
+
+  --gradient-primary:
+    linear-gradient(135deg, #477d83, #668b91, #827b9b);
+
+  --gradient-accent:
+    linear-gradient(135deg, #b58b61, #c6a17b, #827b9b);
+
+  --gradient-main:
+    linear-gradient(120deg, #477d83, #827b9b, #b58b61);
+
+  --shadow-glow:
+    0 14px 34px rgba(58, 102, 109, 0.17);
+
+  --shadow-card:
+    0 12px 32px rgba(38, 55, 70, 0.10);
+
+  --shadow-card-hover:
+    0 22px 48px rgba(38, 55, 70, 0.16);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 21px;
+  --radius-xl: 28px;
+
+  --transition:
+    all 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+/* =========================================================
+   2. RESET
+========================================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  isolation: isolate;
+
+  color: var(--text-primary);
+  background: var(--bg-primary);
+
+  font-family: 'Inter', sans-serif;
+  line-height: 1.65;
+
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================
+   3. CINEMATIC BACKGROUND IMAGE
+   Place image in:
+   frontend/public/images/ai-interview-background.png
+========================================================= */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      125deg,
+      rgba(225, 233, 239, 0.88),
+      rgba(235, 237, 242, 0.84),
+      rgba(230, 232, 239, 0.88)
+    ),
+    url('/images/ai-interview-background.png');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  transform: scale(1.025);
+  animation: backgroundDrift 28s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 12% 18%,
+      rgba(71, 125, 131, 0.10),
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 88% 78%,
+      rgba(130, 123, 155, 0.10),
+      transparent 36%
+    ),
+    linear-gradient(
+      rgba(255,255,255,0.10) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,0.10) 1px,
+      transparent 1px
+    );
+
+  background-size:
+    auto,
+    auto,
+    64px 64px,
+    64px 64px;
+
+  mask-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 92%);
+}
+
+@keyframes backgroundDrift {
+  from {
+    background-position: center center;
+  }
+
+  to {
+    background-position: 52% 48%;
+  }
+}
+
+/* =========================================================
+   4. ROOT LAYOUT
+========================================================= */
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+}
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+
+  transform-style: preserve-3d;
+  perspective: 1400px;
+
+  animation: pageEnter 0.65s ease both;
+}
+
+.container {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px) translateZ(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+}
+
+/* =========================================================
+   5. GLASSMORPHISM + CINEMATIC 3D CARDS
+========================================================= */
+
+.glass-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  color: var(--text-primary);
+  background: var(--bg-card);
+
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-card);
+
+  backdrop-filter: blur(18px) saturate(118%);
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+
+  transform: perspective(1100px) translateZ(0);
+  transform-style: preserve-3d;
+
+  transition: var(--transition);
+
+  animation: cardAppear 0.7s ease both;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  left: -130%;
+
+  width: 62%;
+  height: 100%;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgba(255,255,255,0.48),
+    transparent 85%
+  );
+
+  transform: skewX(-18deg);
+  transition: left 0.85s ease;
+}
+
+.glass-card::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+
+  pointer-events: none;
+  border-radius: inherit;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.20),
+    transparent 42%
+  );
+
+  opacity: 0.7;
+}
+
+.glass-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-card:hover {
+  background: var(--bg-card-hover);
+
+  border-color: rgba(71, 125, 131, 0.34);
+
+  transform:
+    perspective(1100px)
+    translateY(-5px)
+    rotateX(1deg)
+    translateZ(8px);
+
+  box-shadow: var(--shadow-card-hover);
+}
+
+.glass-card:hover::before {
+  left: 145%;
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateY(18px) rotateX(2deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translateY(0) rotateX(0);
+  }
+}
+
+/* =========================================================
+   6. BUTTONS
+========================================================= */
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  position: relative;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+
+  padding: 0.85rem 1.8rem;
+
+  border-radius: var(--radius-md);
+
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 650;
+
+  text-decoration: none;
+  cursor: pointer;
+
+  transform: translateZ(0);
+  transition: var(--transition);
+}
+
+.btn-primary {
+  color: #ffffff;
+  background: var(--gradient-primary);
+
+  border: 1px solid rgba(255,255,255,0.32);
+
+  box-shadow:
+    0 7px 19px rgba(53, 102, 109, 0.22),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255,255,255,0.25),
+    transparent 72%
+  );
+
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+
+.btn-primary:hover::before {
+  transform: translateX(120%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-3px) translateZ(5px);
+
+  box-shadow:
+    0 13px 27px rgba(53, 102, 109, 0.29);
+}
+
+.btn-secondary {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.58);
+
+  border: 1px solid rgba(69, 91, 108, 0.20);
+
+  box-shadow: 0 4px 12px rgba(38,55,70,0.05);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  color: var(--primary-dark);
+  background: rgba(255,255,255,0.88);
+
+  border-color: rgba(71,125,131,0.42);
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 9px 20px rgba(38,55,70,0.10);
+}
+
+.btn-danger {
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    #b95f68,
+    #a94e5a
+  );
+
+  border: 1px solid rgba(255,255,255,0.25);
+
+  box-shadow: 0 7px 18px rgba(169,78,90,0.18);
+}
+
+.btn-danger:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(169,78,90,0.25);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   7. INPUTS AND FORMS
+========================================================= */
+
+.input-field {
+  width: 100%;
+  padding: 0.9rem 1.1rem;
+
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.76);
+
+  border: 1px solid rgba(69,91,108,0.20);
+  border-radius: var(--radius-md);
+
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+
+  outline: none;
+  transition: var(--transition);
+
+  box-shadow: inset 0 1px 2px rgba(38,55,70,0.035);
+}
+
+.input-field:hover {
+  border-color: rgba(71,125,131,0.45);
+}
+
+.input-field:focus {
+  background: rgba(255,255,255,0.96);
+  border-color: var(--primary);
+
+  box-shadow:
+    0 0 0 3px rgba(71,125,131,0.13),
+    0 7px 18px rgba(71,125,131,0.08);
+}
+
+.input-field::placeholder {
+  color: #8996a1;
+}
+
+.input-field option {
+  color: var(--text-primary);
+  background: #f3f6f7;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.55rem;
+
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.error-text {
+  margin-top: 0.3rem;
+  color: var(--error);
+  font-size: 0.8rem;
+}
+
+/* =========================================================
+   8. BADGES
+========================================================= */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  padding: 0.35rem 0.85rem;
+
+  border-radius: 999px;
+
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.badge-primary {
+  color: #386c73;
+  background: rgba(71,125,131,0.12);
+  border: 1px solid rgba(71,125,131,0.24);
+}
+
+.badge-success {
+  color: #39745f;
+  background: rgba(102,142,131,0.14);
+  border: 1px solid rgba(102,142,131,0.26);
+}
+
+.badge-warning {
+  color: #95682f;
+  background: rgba(181,139,97,0.15);
+  border: 1px solid rgba(181,139,97,0.27);
+}
+
+.badge-error {
+  color: #a64f59;
+  background: rgba(189,98,107,0.12);
+  border: 1px solid rgba(189,98,107,0.24);
+}
+
+/* =========================================================
+   9. TYPOGRAPHY
+========================================================= */
+
+h1, h2, h3, h4 {
+  color: var(--text-primary);
+
+  font-family: 'Outfit', sans-serif;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, #35666d, #827b9b);
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-accent {
+  background: linear-gradient(120deg, #a77b4f, #827b9b);
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-title {
+  margin-bottom: 0.65rem;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.section-subtitle {
+  margin-bottom: 1.7rem;
+
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.page-header {
+  padding: 3rem 0 1.8rem;
+}
+
+/* =========================================================
+   10. CINEMATIC ANIMATIONS
+========================================================= */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) translateZ(0);
+  }
+
+  50% {
+    transform: translateY(-8px) translateZ(8px);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(71,125,131,0);
+  }
+
+  50% {
+    box-shadow: 0 9px 25px rgba(71,125,131,0.16);
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 180% center; }
+  100% { background-position: -180% center; }
+}
+
+@keyframes breathe {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.65s ease both;
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-pulse {
+  animation: pulseGlow 3.4s ease-in-out infinite;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease both;
+}
+
+/* Stagger cards when multiple cards share a parent */
+.glass-card:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.glass-card:nth-child(3) {
+  animation-delay: 130ms;
+}
+
+.glass-card:nth-child(4) {
+  animation-delay: 190ms;
+}
+
+.glass-card:nth-child(5) {
+  animation-delay: 250ms;
+}
+
+/* =========================================================
+   11. LOADING SPINNER
+========================================================= */
+
+.loading-spinner {
+  display: inline-block;
+
+  width: 42px;
+  height: 42px;
+
+  border: 3px solid rgba(71,125,131,0.18);
+  border-top-color: var(--primary);
+  border-right-color: var(--accent);
+
+  border-radius: 50%;
+
+  animation: spin 0.8s linear infinite;
+}
+
+/* =========================================================
+   12. LINKS AND SELECTION
+========================================================= */
+
+a {
+  color: var(--primary-dark);
+  text-decoration-color: rgba(53,102,109,0.28);
+  transition: var(--transition);
+}
+
+a:hover {
+  color: #765f8f;
+}
+
+::selection {
+  color: #243746;
+  background: rgba(181,139,97,0.28);
+}
+
+/* =========================================================
+   13. SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(218,226,232,0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #668b91, #827b9b);
+  border: 2px solid rgba(218,226,232,0.8);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #477d83;
+}
+
+/* =========================================================
+   14. TOASTIFY
+========================================================= */
+
+.Toastify__toast-theme--dark {
+  color: var(--text-primary) !important;
+
+  background: rgba(246,248,249,0.96) !important;
+
+  border: 1px solid rgba(69,91,108,0.16);
+  border-radius: var(--radius-md) !important;
+
+  box-shadow: var(--shadow-card);
+
+  backdrop-filter: blur(16px);
+}
+
+/* =========================================================
+   15. COMMON INTERACTION
+========================================================= */
+
+button,
+a,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* =========================================
+   RESUME VERIFICATION - CARD SEPARATION
+========================================= */
+
+.setup-card {
+  position: relative;
+  z-index: 2;
+
+  /* Clear separation */
+  margin-bottom: 32px !important;
+
+  /* More visible card appearance */
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(71, 125, 131, 0.25) !important;
+  border-radius: 22px !important;
+
+  /* Separate shadow */
+  box-shadow:
+    0 12px 28px rgba(38, 55, 70, 0.10),
+    0 3px 8px rgba(38, 55, 70, 0.04) !important;
+
+  /* Prevent visual blending */
+  isolation: isolate;
+}
+
+/* Keep the next card visually separate */
+.setup-card + .glass-card {
+  position: relative;
+  z-index: 1;
+
+  margin-top: 12px !important;
+
+  background: rgba(248, 250, 251, 0.97);
+
+  border: 1px solid rgba(71, 125, 131, 0.18);
+
+  box-shadow:
+    0 14px 32px rgba(38, 55, 70, 0.12);
+}
+
+/* Resume verification heading */
+.setup-card h1,
+.setup-card h2,
+.setup-card h3,
+.setup-card h4 {
+  color: #263746 !important;
+}
+
+/* Resume verification description */
+.setup-card p,
+.setup-card span {
+  color: #455b6d;
+}
+
+/* Success message */
+.setup-card .badge-success {
+  color: #267653 !important;
+}
+
+/* Responsive spacing */
+@media (max-width: 768px) {
+  .setup-card {
+    margin-bottom: 22px !important;
+    border-radius: 17px !important;
+  }
+
+  .setup-card + .glass-card {
+    margin-top: 8px !important;
+  }
+}
+
+/* =========================================================
+   17. RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 1.25rem;
+  }
+
+  .section-title {
+    font-size: 1.9rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+  }
+
+  .section-title {
+    font-size: 1.65rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.92rem;
+  }
+
+  .page-header {
+    padding: 2rem 0 1.2rem;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    padding: 0.72rem 1.2rem;
+    font-size: 0.88rem;
+  }
+
+  .glass-card {
+    border-radius: 16px;
+  }
+
+  body::before {
+    background-position: center center;
+  }
+}
+
+@media (max-width: 480px) {
+  .section-title {
+    font-size: 1.45rem;
+  }
+
+  .container {
+    padding: 0 0.85rem;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    padding: 0.7rem 1rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* =========================================================
+   18. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   TEXT VISIBILITY & CONTRAST IMPROVEMENTS
+   Professional Dark Text Theme
+========================================================= */
+
+/* Main page text */
+body {
+  color: #263746;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  color: #243746;
+}
+
+/* Paragraphs and general text */
+p,
+span,
+label,
+strong,
+small {
+  color: inherit;
+}
+
+/* Secondary descriptions */
+.section-subtitle,
+.text-secondary,
+.subtitle,
+.description {
+  color: #465b6d;
+}
+
+/* Dashboard welcome text */
+.main-content p {
+  color: #43586b;
+}
+
+/* Dashboard statistics labels */
+.glass-card small,
+.glass-card label {
+  color: #455b6d;
+}
+
+/* Statistics numbers and important values */
+.glass-card h2,
+.glass-card h3,
+.glass-card strong {
+  color: #263746;
+}
+
+/* Card headings */
+.glass-card h1,
+.glass-card h2,
+.glass-card h3,
+.glass-card h4 {
+  color: #243746;
+}
+
+/* Navigation bar - dark background */
+header,
+.navbar {
+  color: #f4f6f8;
+}
+
+header a,
+.navbar a,
+nav a {
+  color: #e1e8ed;
+}
+
+header a:hover,
+.navbar a:hover,
+nav a:hover {
+  color: #ffffff;
+}
+
+/* Navigation active links */
+header a.active,
+.navbar a.active,
+nav a.active {
+  color: #ffffff;
+}
+
+/* Form labels */
+.label {
+  color: #354b5d;
+}
+
+/* Input text */
+.input-field,
+input,
+textarea,
+select {
+  color: #263746;
+}
+
+.input-field::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: #71808d;
+}
+
+/* Links */
+a {
+  color: #35666d;
+}
+
+a:hover {
+  color: #765f8f;
+}
+
+/* Table content */
+table,
+th,
+td {
+  color: #35495a;
+}
+
+/* Badges retain their own status colours */
+.badge-primary {
+  color: #35666d;
+}
+
+.badge-success {
+  color: #39745f;
+}
+
+.badge-warning {
+  color: #95682f;
+}
+
+.badge-error {
+  color: #a64f59;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-danger {
+  color: #ffffff;
+}
+
+.btn-secondary {
+  color: #263746;
+}
+
+/* Toast messages */
+.Toastify__toast {
+  color: #263746 !important;
+}
+
+/* Improve text contrast on glass cards */
+.glass-card {
+  color: #263746;
+}
+
+.glass-card p {
+  color: #465b6d;
+}
+
+/* Accessibility */
+::selection {
+  background: rgba(71, 125, 131, 0.25);
+  color: #1e303e;
+}
+
+
+/* =========================================================
+   19. POSE-TO-POSE & SNAPPY ANIMATION SYSTEM
+   Existing React modules and class names preserved
+========================================================= */
+
+/* Snappy motion variables */
+:root {
+  --motion-snappy: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --motion-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Pose-to-pose page entrance */
+@keyframes posePageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.975);
+    filter: blur(5px);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.005);
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.main-content {
+  animation: posePageEnter 650ms var(--motion-snappy) both;
+}
+
+/* 2. Cards enter with separate key poses */
+@keyframes poseCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.96);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1.01);
+  }
+
+  85% {
+    transform: translateY(2px) scale(0.998);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.glass-card {
+  animation: poseCardEnter 650ms var(--motion-snappy) both;
+  transition:
+    transform 260ms var(--motion-bounce),
+    box-shadow 260ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-7px) scale(1.008);
+}
+
+/* Staggered card entrance */
+.glass-card:nth-child(1) { animation-delay: 40ms; }
+.glass-card:nth-child(2) { animation-delay: 110ms; }
+.glass-card:nth-child(3) { animation-delay: 180ms; }
+.glass-card:nth-child(4) { animation-delay: 250ms; }
+.glass-card:nth-child(5) { animation-delay: 320ms; }
+
+/* 3. Resume verification card animation */
+@keyframes resumePoseEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.setup-card {
+  animation:
+    resumePoseEnter 700ms var(--motion-snappy) both,
+    resumeGlow 4.5s ease-in-out 1s infinite;
+  transition:
+    transform 300ms var(--motion-bounce),
+    box-shadow 300ms ease;
+}
+
+.setup-card:hover {
+  transform: translateY(-5px);
+}
+
+/* 4. Snappy button press and hover */
+@keyframes buttonShine {
+  from {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+
+  to {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  transition:
+    transform 180ms var(--motion-bounce),
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.025);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+  transition-duration: 90ms;
+}
+
+/* 5. Navigation links with a quick active pose */
+.nav-link,
+.mobile-nav-link {
+  position: relative;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    transform 220ms var(--motion-bounce);
+}
+
+.nav-link:hover,
+.mobile-nav-link:hover {
+  transform: translateY(-2px);
+}
+
+.nav-link-active {
+  animation: navActivePose 350ms var(--motion-bounce) both;
+}
+
+@keyframes navActivePose {
+  0% {
+    transform: scale(0.94);
+  }
+
+  65% {
+    transform: scale(1.06);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 6. Floating icon animation */
+@keyframes iconFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  35% {
+    transform: translateY(-4px) rotate(-5deg);
+  }
+
+  70% {
+    transform: translateY(1px) rotate(3deg);
+  }
+}
+
+.logo-emoji {
+  display: inline-block;
+  animation: iconFloat 3s ease-in-out infinite;
+}
+
+.nav-icon,
+.mobile-icon {
+  transition: transform 220ms var(--motion-bounce);
+}
+
+.nav-link:hover .nav-icon,
+.mobile-nav-link:hover .mobile-icon {
+  transform: scale(1.2) rotate(-5deg);
+}
+
+/* 7. Input focus animation */
+.input-field,
+input,
+textarea,
+select {
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms var(--motion-snappy),
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.input-field:focus,
+input:focus,
+textarea:focus,
+select:focus {
+  transform: translateY(-1px);
+}
+
+/* 8. Success badge subtle pulse */
+@keyframes successPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(57, 116, 95, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(57, 116, 95, 0.09);
+  }
+}
+
+.badge-success {
+  animation: successPulse 2.8s ease-in-out infinite;
+}
+
+/* 9. Loading spinner remains smooth */
+.loading-spinner {
+  animation: spin 750ms linear infinite;
+}
+
+/* 10. Toast entrance */
+@keyframes toastPoseEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(35px) scale(0.96);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translateX(-4px) scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.Toastify__toast {
+  animation: toastPoseEnter 400ms var(--motion-snappy) both;
+}
+
+/* 11. Smooth mobile drawer entrance */
+@keyframes drawerPoseEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translateX(-6px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mobile-drawer {
+  animation: drawerPoseEnter 420ms var(--motion-snappy) both;
+}
+
+/* 12. Reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .main-content,
+  .glass-card,
+  .setup-card,
+  .nav-link-active,
+  .logo-emoji,
+  .badge-success,
+  .Toastify__toast,
+  .mobile-drawer {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
