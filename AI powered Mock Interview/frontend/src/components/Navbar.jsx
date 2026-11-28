@@ -11,7 +11,8 @@ import {
   FiBarChart2, 
   FiHome,
   FiLogIn,
-  FiUserPlus
+  FiUserPlus, 
+  FiTarget,
 } from 'react-icons/fi';
 
 const Navbar = () => {
@@ -33,6 +34,7 @@ const Navbar = () => {
     { to: '/interview/setup', label: 'Interview', icon: <FiPlayCircle /> },
     { to: '/history', label: 'History', icon: <FiClock /> },
     { to: '/analytics', label: 'Analytics', icon: <FiBarChart2 /> },
+    { to: '/readiness', label: 'Readiness', icon: <FiTarget /> },
   ];
 
   return (

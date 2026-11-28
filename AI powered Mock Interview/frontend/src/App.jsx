@@ -13,6 +13,7 @@ import InterviewRoom from './pages/InterviewRoom.jsx';
 import InterviewReport from './pages/InterviewReport.jsx';
 import History from './pages/History.jsx';
 import Analytics from './pages/Analytics.jsx';
+import Readiness from './pages/Readiness.jsx';
 
 function App() {
   return (
@@ -79,6 +80,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Analytics />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/readiness"
+            element={
+              <ProtectedRoute>
+                <Readiness />
               </ProtectedRoute>
             }
           />
