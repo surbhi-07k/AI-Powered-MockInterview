@@ -55,12 +55,6 @@ const Register = () => {
 
     try {
       await register(name, email, password);
-      toast.success('Registration successful! Please sign in with your credentials.', {
-        toastId: 'registration-success',
-        autoClose: 2500,
-        pauseOnHover: false,
-        pauseOnFocusLoss: false
-      });
       navigate('/login', { state: { email, justRegistered: true } });
     } catch (err) {
       const isAlreadyRegistered =

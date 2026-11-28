@@ -89,6 +89,10 @@ const handleSubmit = async (e) => {
       pauseOnFocusLoss: false,
     });
 
+    setTimeout(() => {
+      toast.dismiss('login-success');
+    }, 2500);
+
     navigate(from, { replace: true });
   } catch (err) {
     const isNotRegistered =
