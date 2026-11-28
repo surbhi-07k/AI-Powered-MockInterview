@@ -82,6 +82,29 @@ const ReadinessSchema = new mongoose.Schema(
     weakAreas: [{ type: String }],
     missingSkills: [{ type: String }],
 
+    aiAnalysis: {
+    summary: {
+        type: String,
+        default: '',
+    },
+    resumeAnalysis: {
+        type: String,
+        default: '',
+    },
+    interviewAnalysis: {
+        type: String,
+        default: '',
+    },
+    skillAnalysis: {
+        type: String,
+        default: '',
+    },
+    communicationGaps: {
+        type: [String],
+        default: [],
+    },
+    },
+
     roadmap: [RoadmapItemSchema],
 
     recommendations: [{ type: String }],

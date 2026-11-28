@@ -1,6 +1,7 @@
 const Resume = require('../models/Resume');
 const Interview = require('../models/Interview');
 const SkillAssessment = require('../models/SkillAssessment');
+const { analyzePlacementReadiness } = require('./groqService');
 
 // Configurable scoring weights
 const SCORING_WEIGHTS = {
@@ -163,7 +164,8 @@ const identifyMissingSkills = (resume) => {
 };
 
 // Main readiness calculation
-const analyzeReadiness = async (userId) => {
+
+const analyzeReadiness = async (userId, candidateType = 'fresher') => {
   const [resume, interviews, skillAssessment] = await Promise.all([
     Resume.findOne({ userId }).sort({ uploadedAt: -1 }).lean(),
 
@@ -187,13 +189,11 @@ const analyzeReadiness = async (userId) => {
   ).length;
 
   const isComplete = availableComponents === 3;
-
   const overallScore = calculateOverallScore(componentScores);
-
   const classification = classifyCandidate(overallScore, isComplete);
 
+  // Existing data-based analysis
   const weakAreas = identifyWeakAreas(interviews);
-
   const missingSkills = identifyMissingSkills(resume);
 
   const strengths = [];
@@ -204,18 +204,81 @@ const analyzeReadiness = async (userId) => {
     }
   });
 
+  // Prepare compact candidate information for AI
+  const candidateData = {
+    candidateType,
+
+    resume: resume
+      ? {
+          skills: resume.skills || [],
+          experience: resume.experience || '',
+          summary: resume.summary || '',
+          suggestedTopics: resume.suggestedTopics || [],
+        }
+      : null,
+
+    interviews: interviews.map((interview) => ({
+      topic: interview.topic,
+      overallScore: interview.finalReport?.overallScore ?? null,
+      strengths: interview.finalReport?.strengths || [],
+      weaknesses: interview.finalReport?.weaknesses || [],
+      answers: (interview.answers || []).slice(-10).map((answer) => ({
+        question: answer.questionText || '',
+        answer: (answer.answerText || '').slice(0, 500),
+        score: answer.score,
+        evaluation: (answer.evaluation || '').slice(0, 500),
+        skipped: answer.skipped,
+        strengths: answer.strengthPoints || [],
+        weakPoints: answer.weakPoints || [],
+        })),
+    })),
+
+    skillAssessment: skillAssessment
+      ? {
+          overallScore: skillAssessment.overallScore,
+          skills: (skillAssessment.skills || []).map((skill) => ({
+            skillName: skill.skillName,
+            category: skill.category,
+            score: skill.score,
+            feedback: skill.feedback,
+          })),
+        }
+      : null,
+  };
+
+  // Generate AI-powered candidate analysis
+  const aiAnalysis = await analyzePlacementReadiness(candidateData);
+
+  // Combine existing findings with AI findings
+  const combinedWeakAreas = [
+    ...new Set([...weakAreas, ...aiAnalysis.weakAreas]),
+  ];
+
+  const combinedMissingSkills = [
+    ...new Set([...missingSkills, ...aiAnalysis.missingSkills]),
+  ];
+
+  const combinedStrengths = [
+    ...new Set([...strengths, ...aiAnalysis.strengths]),
+  ];
+
   return {
     overallScore,
     componentScores,
     classification,
     assessmentStatus: isComplete ? 'completed' : 'incomplete',
-    strengths,
-    weakAreas,
-    missingSkills,
+
+    strengths: combinedStrengths,
+    weakAreas: combinedWeakAreas,
+    missingSkills: combinedMissingSkills,
+
+    aiAnalysis,
+
     availableComponents,
     totalComponents: 3,
   };
 };
+
 
 module.exports = {
   SCORING_WEIGHTS,

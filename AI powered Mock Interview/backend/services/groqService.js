@@ -406,10 +406,117 @@ ${JSON.stringify(qaHistory, null, 2)}`,
   };
 };
 
+
+/**
+ * AI-powered placement readiness analysis
+ * Uses resume, interview, and technical skill assessment data.
+ */
+const analyzePlacementReadiness = async (candidateData) => {
+  const safeData = {
+    candidateType: candidateData.candidateType || 'fresher',
+    resume: candidateData.resume || null,
+    interviews: Array.isArray(candidateData.interviews)
+      ? candidateData.interviews.slice(0, 5)
+      : [],
+    skillAssessment: candidateData.skillAssessment || null,
+  };
+
+  const fallback = {
+    summary: 'AI analysis is currently unavailable. The candidate analysis is based on available assessment data.',
+    strengths: [],
+    weakAreas: [],
+    missingSkills: [],
+    communicationGaps: [],
+    recommendations: [
+      'Review the technical topics covered in previous interviews.',
+      'Practise explaining technical concepts with practical examples.',
+      'Complete a technical skill assessment to identify knowledge gaps.',
+    ],
+    resumeAnalysis: 'Resume information is available for further review.',
+    interviewAnalysis: 'Review previous interview scores and feedback.',
+    skillAnalysis: 'Complete a technical skill assessment for detailed analysis.',
+  };
+
+  try {
+    const response = await safeGroqChat({
+      messages: [
+        {
+          role: 'system',
+          content: `You are an expert IT placement readiness analyst.
+Analyze the candidate's actual resume, interview performance, and technical skill assessment.
+
+Candidate type can be fresher, internship seeker, or experienced.
+
+Identify:
+1. Actual technical strengths demonstrated in the data.
+2. Technical weak areas based on interview feedback and skill scores.
+3. Important industry skills missing from the resume.
+4. Communication gaps only when supported by available answer data.
+5. Practical recommendations for improving placement readiness.
+
+Do not invent candidate experience, projects, skills, or achievements.
+Do not assume a communication problem just because an answer is short.
+If information is unavailable, clearly mention that it could not be assessed.
+Make recommendations relevant to the candidate type.
+
+Return ONLY valid JSON with this exact structure:
+{
+  "summary": "Overall candidate analysis",
+  "strengths": ["strength 1"],
+  "weakAreas": ["weak area 1"],
+  "missingSkills": ["skill 1"],
+  "communicationGaps": ["gap 1"],
+  "recommendations": ["actionable recommendation 1"],
+  "resumeAnalysis": "Resume analysis",
+  "interviewAnalysis": "Interview performance analysis",
+  "skillAnalysis": "Technical skill analysis"
+}
+All list fields must be arrays of strings.`,
+        },
+        {
+          role: 'user',
+          content: JSON.stringify(safeData).substring(0, 12000),
+        },
+      ],
+      temperature: 0.3,
+      max_tokens: 1500,
+    });
+
+    const content = response?.choices?.[0]?.message?.content;
+    const parsed = content ? parseJSON(content) : null;
+
+    if (parsed && typeof parsed === 'object') {
+      const listFields = [
+        'strengths',
+        'weakAreas',
+        'missingSkills',
+        'communicationGaps',
+        'recommendations',
+      ];
+
+      const result = { ...fallback, ...parsed };
+
+      listFields.forEach((field) => {
+        result[field] = Array.isArray(parsed[field])
+          ? parsed[field].map(String)
+          : fallback[field];
+      });
+
+      return result;
+    }
+  } catch (err) {
+    console.error('Placement readiness AI analysis failed:', err.message);
+  }
+
+  return fallback;
+};
+
+
 module.exports = {
   analyzeResume,
   generateQuestion,
   evaluateAnswer,
   generateFinalReport,
   heuristicResumeAnalysis,
+  analyzePlacementReadiness,
 };
