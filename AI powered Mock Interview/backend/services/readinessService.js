@@ -1,0 +1,229 @@
+const Resume = require('../models/Resume');
+const Interview = require('../models/Interview');
+const SkillAssessment = require('../models/SkillAssessment');
+
+// Configurable scoring weights
+const SCORING_WEIGHTS = {
+  resume: 20,
+  interview: 40,
+  skills: 40,
+};
+
+// Configurable classification thresholds
+const CLASSIFICATION_RULES = {
+  placementReady: 75,
+  highPotential: 60,
+};
+
+const calculateAverage = (values) => {
+  if (!values.length) return null;
+
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return Number((total / values.length).toFixed(2));
+};
+
+// Resume score based on available resume information
+const calculateResumeScore = (resume) => {
+  if (!resume) return null;
+
+  let score = 0;
+
+  if (resume.parsedText) score += 30;
+  if (resume.skills?.length) score += 30;
+  if (resume.experience) score += 15;
+  if (resume.summary) score += 15;
+  if (resume.suggestedTopics?.length) score += 10;
+
+  return Math.min(score, 100);
+};
+
+// Interview score from completed interview reports
+const calculateInterviewScore = (interviews) => {
+  const scores = interviews
+    .filter(
+      (interview) =>
+        interview.status === 'completed' &&
+        interview.finalReport?.overallScore !== undefined &&
+        interview.finalReport?.overallScore !== null
+    )
+    .map((interview) =>
+      Math.max(0, Math.min(100, Number(interview.finalReport.overallScore) * 10))
+    )
+    .filter(Number.isFinite);
+
+  return calculateAverage(scores);
+};
+
+// Technical skill assessment score
+const calculateSkillScore = (assessment) => {
+  if (!assessment || !assessment.skills?.length) return null;
+
+  const scores = assessment.skills
+    .map((skill) => Number(skill.score))
+    .filter((score) => Number.isFinite(score));
+
+  return calculateAverage(scores);
+};
+
+// Calculate weighted overall score using available components
+const calculateOverallScore = (componentScores) => {
+  let weightedTotal = 0;
+  let availableWeight = 0;
+
+  Object.entries(SCORING_WEIGHTS).forEach(([component, weight]) => {
+    const score = componentScores[component];
+
+    if (score !== null && Number.isFinite(score)) {
+      weightedTotal += score * weight;
+      availableWeight += weight;
+    }
+  });
+
+  if (availableWeight === 0) return null;
+
+  return Number((weightedTotal / availableWeight).toFixed(2));
+};
+
+// Identify candidate classification
+const classifyCandidate = (overallScore, isComplete) => {
+  if (!isComplete || overallScore === null) {
+    return 'Assessment Incomplete';
+  }
+
+  if (overallScore >= CLASSIFICATION_RULES.placementReady) {
+    return 'Placement Ready';
+  }
+
+  if (overallScore >= CLASSIFICATION_RULES.highPotential) {
+    return 'High Potential Candidate';
+  }
+
+  return 'Needs Improvement';
+};
+
+// Identify weak areas from interview reports
+const identifyWeakAreas = (interviews) => {
+  const weakAreas = [];
+
+  interviews.forEach((interview) => {
+    if (interview.status !== 'completed') return;
+
+    (interview.finalReport?.weaknesses || []).forEach((weakness) => {
+      if (!weakAreas.includes(weakness)) {
+        weakAreas.push(weakness);
+      }
+    });
+
+    (interview.answers || []).forEach((answer) => {
+      if (answer.skipped) {
+        if (!weakAreas.includes('Question handling and confidence')) {
+          weakAreas.push('Question handling and confidence');
+        }
+      }
+
+      (answer.weakPoints || []).forEach((point) => {
+        if (!weakAreas.includes(point)) {
+          weakAreas.push(point);
+        }
+      });
+    });
+  });
+
+  return weakAreas;
+};
+
+// Identify missing skills from resume
+const identifyMissingSkills = (resume) => {
+  if (!resume) return [];
+
+  const industrySkills = [
+    'JavaScript',
+    'React',
+    'Node.js',
+    'Express.js',
+    'MongoDB',
+    'REST APIs',
+    'Git',
+    'SQL',
+    'Authentication',
+  ];
+
+  const candidateSkills = (resume.skills || []).map((skill) =>
+    skill.toLowerCase().trim()
+  );
+
+  return industrySkills.filter(
+    (skill) =>
+      !candidateSkills.some(
+        (candidateSkill) =>
+          candidateSkill.includes(skill.toLowerCase()) ||
+          skill.toLowerCase().includes(candidateSkill)
+      )
+  );
+};
+
+// Main readiness calculation
+const analyzeReadiness = async (userId) => {
+  const [resume, interviews, skillAssessment] = await Promise.all([
+    Resume.findOne({ userId }).sort({ uploadedAt: -1 }).lean(),
+
+    Interview.find({ userId, status: 'completed' })
+      .sort({ completedAt: -1 })
+      .lean(),
+
+    SkillAssessment.findOne({ userId })
+      .sort({ completedAt: -1 })
+      .lean(),
+  ]);
+
+  const componentScores = {
+    resume: calculateResumeScore(resume),
+    interview: calculateInterviewScore(interviews),
+    skills: calculateSkillScore(skillAssessment),
+  };
+
+  const availableComponents = Object.values(componentScores).filter(
+    (score) => score !== null
+  ).length;
+
+  const isComplete = availableComponents === 3;
+
+  const overallScore = calculateOverallScore(componentScores);
+
+  const classification = classifyCandidate(overallScore, isComplete);
+
+  const weakAreas = identifyWeakAreas(interviews);
+
+  const missingSkills = identifyMissingSkills(resume);
+
+  const strengths = [];
+
+  Object.entries(componentScores).forEach(([component, score]) => {
+    if (score !== null && score >= 75) {
+      strengths.push(`${component} performance`);
+    }
+  });
+
+  return {
+    overallScore,
+    componentScores,
+    classification,
+    assessmentStatus: isComplete ? 'completed' : 'incomplete',
+    strengths,
+    weakAreas,
+    missingSkills,
+    availableComponents,
+    totalComponents: 3,
+  };
+};
+
+module.exports = {
+  SCORING_WEIGHTS,
+  CLASSIFICATION_RULES,
+  calculateResumeScore,
+  calculateInterviewScore,
+  calculateSkillScore,
+  calculateOverallScore,
+  classifyCandidate,
+  analyzeReadiness,
+};
