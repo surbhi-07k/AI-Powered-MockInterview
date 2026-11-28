@@ -35,6 +35,7 @@ const Navbar = () => {
     { to: '/history', label: 'History', icon: <FiClock /> },
     { to: '/analytics', label: 'Analytics', icon: <FiBarChart2 /> },
     { to: '/readiness', label: 'Readiness', icon: <FiTarget /> },
+    { to: '/readiness-history', label: 'Readiness History', icon: <FiClock /> },
   ];
 
   return (
