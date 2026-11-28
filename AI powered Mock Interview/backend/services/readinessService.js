@@ -3,18 +3,11 @@ const Interview = require('../models/Interview');
 const SkillAssessment = require('../models/SkillAssessment');
 const { analyzePlacementReadiness } = require('./groqService');
 
-// Configurable scoring weights
-const SCORING_WEIGHTS = {
-  resume: 20,
-  interview: 40,
-  skills: 40,
-};
+const {
+  SCORING_WEIGHTS,
+  CLASSIFICATION_RULES,
+} = require('./readinessConfig');
 
-// Configurable classification thresholds
-const CLASSIFICATION_RULES = {
-  placementReady: 75,
-  highPotential: 60,
-};
 
 const calculateAverage = (values) => {
   if (!values.length) return null;
@@ -133,11 +126,21 @@ const identifyWeakAreas = (interviews) => {
   return weakAreas;
 };
 
-// Identify missing skills from resume
-const identifyMissingSkills = (resume) => {
-  if (!resume) return [];
 
-  const industrySkills = [
+// Industry skill profiles for different candidate types.
+const INDUSTRY_SKILL_PROFILES = {
+  fresher: [
+    'JavaScript',
+    'Programming Fundamentals',
+    'OOP',
+    'Data Structures and Algorithms',
+    'Git',
+    'SQL',
+    'REST APIs',
+    'React',
+  ],
+
+  internship: [
     'JavaScript',
     'React',
     'Node.js',
@@ -147,11 +150,46 @@ const identifyMissingSkills = (resume) => {
     'Git',
     'SQL',
     'Authentication',
-  ];
+    'Deployment',
+  ],
 
-  const candidateSkills = (resume.skills || []).map((skill) =>
-    skill.toLowerCase().trim()
-  );
+  experienced: [
+    'System Design',
+    'Software Architecture',
+    'API Design',
+    'Database Optimization',
+    'Application Security',
+    'Cloud Computing',
+    'Testing',
+    'CI/CD',
+  ],
+};
+
+// Identify weak technical skills from assessment scores.
+const identifyWeakSkillAreas = (assessment) => {
+  if (!assessment?.skills?.length) return [];
+
+  return assessment.skills
+    .filter((skill) => {
+      const score = Number(skill.score);
+      return Number.isFinite(score) && score < 60;
+    })
+    .map(
+      (skill) =>
+        `${skill.skillName} (${Number(skill.score)}/100)`
+    );
+};
+
+// Identify missing industry skills based on candidate type.
+const identifyMissingSkills = (resume, candidateType = 'fresher') => {
+  const industrySkills =
+    INDUSTRY_SKILL_PROFILES[candidateType] ||
+    INDUSTRY_SKILL_PROFILES.fresher;
+
+  const candidateSkills = (resume?.skills || [])
+    .filter((skill) => typeof skill === 'string')
+    .map((skill) => skill.toLowerCase().trim())
+    .filter(Boolean);
 
   return industrySkills.filter(
     (skill) =>
@@ -162,6 +200,7 @@ const identifyMissingSkills = (resume) => {
       )
   );
 };
+
 
 // Main readiness calculation
 
@@ -193,8 +232,14 @@ const analyzeReadiness = async (userId, candidateType = 'fresher') => {
   const classification = classifyCandidate(overallScore, isComplete);
 
   // Existing data-based analysis
-  const weakAreas = identifyWeakAreas(interviews);
-  const missingSkills = identifyMissingSkills(resume);
+  const weakAreas = [
+  ...new Set([
+    ...identifyWeakAreas(interviews),
+    ...identifyWeakSkillAreas(skillAssessment),
+  ]),
+];
+
+const missingSkills = identifyMissingSkills(resume, candidateType);
 
   const strengths = [];
 
@@ -289,4 +334,7 @@ module.exports = {
   calculateOverallScore,
   classifyCandidate,
   analyzeReadiness,
+  identifyWeakSkillAreas,
+  identifyMissingSkills,
+  INDUSTRY_SKILL_PROFILES,
 };

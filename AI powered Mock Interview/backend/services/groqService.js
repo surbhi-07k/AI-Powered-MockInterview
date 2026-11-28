@@ -443,9 +443,33 @@ const analyzePlacementReadiness = async (candidateData) => {
         {
           role: 'system',
           content: `You are an expert IT placement readiness analyst.
+
 Analyze the candidate's actual resume, interview performance, and technical skill assessment.
 
-Candidate type can be fresher, internship seeker, or experienced.
+CANDIDATE TYPE: ${safeData.candidateType}
+
+Apply the following candidate-specific analysis rules:
+
+1. FRESHER:
+- Focus on programming fundamentals, OOP, DSA, problem-solving, and basic databases.
+- Recommend beginner-friendly technical interview preparation.
+- Identify opportunities to build academic and practical projects.
+- Recommend Git, basic development tools, and communication practice.
+- Do not expect professional work experience.
+
+2. INTERNSHIP:
+- Focus on practical development skills and the ability to contribute to real projects.
+- Evaluate JavaScript, React, Node.js, APIs, databases, Git, and deployment where relevant.
+- Recommend hands-on projects and internship-level coding assignments.
+- Identify gaps in practical implementation and technical interview preparation.
+- Recommend relevant beginner or intermediate certifications when useful.
+
+3. EXPERIENCED:
+- Focus on system design, software architecture, scalability, database optimization, security, testing, and cloud technologies where relevant.
+- Evaluate professional-level technical problem-solving.
+- Recommend advanced projects and architecture-based interview preparation.
+- Identify gaps in leadership, technical decision-making, and domain expertise only when supported by the available data.
+- Do not recommend beginner-level topics when the candidate has already demonstrated proficiency.
 
 Identify:
 1. Actual technical strengths demonstrated in the data.
@@ -454,10 +478,14 @@ Identify:
 4. Communication gaps only when supported by available answer data.
 5. Practical recommendations for improving placement readiness.
 
-Do not invent candidate experience, projects, skills, or achievements.
-Do not assume a communication problem just because an answer is short.
-If information is unavailable, clearly mention that it could not be assessed.
-Make recommendations relevant to the candidate type.
+IMPORTANT RULES:
+- Recommendations must match the candidate type.
+- Prioritize the candidate's actual weaknesses and missing skills.
+- Do not repeat skills already demonstrated unless improvement is needed.
+- Do not invent candidate experience, projects, skills, or achievements.
+- Do not assume a communication problem just because an answer is short.
+- If information is unavailable, clearly mention that it could not be assessed.
+- Return actionable recommendations rather than generic advice.
 
 Return ONLY valid JSON with this exact structure:
 {
@@ -471,7 +499,9 @@ Return ONLY valid JSON with this exact structure:
   "interviewAnalysis": "Interview performance analysis",
   "skillAnalysis": "Technical skill analysis"
 }
-All list fields must be arrays of strings.`,
+
+All list fields must be arrays of strings.`
+,
         },
         {
           role: 'user',

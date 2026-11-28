@@ -12,6 +12,7 @@ export const analyzeReadiness = async (candidateType = 'fresher') => {
 };
 
 // Get personalized learning roadmap
+// Get personalized learning roadmap
 export const getLearningRoadmap = async () => {
   return await api.get('/readiness/roadmap');
 };

@@ -1,4 +1,3 @@
-
 const Readiness = require('../models/Readiness');
 const readinessService = require('../services/readinessService');
 const { generateLearningRoadmap } = require('../services/roadmapService');
@@ -18,13 +17,44 @@ const analyzeCandidateReadiness = async (req, res) => {
         error: 'Invalid candidate type.',
       });
     }
-
     // Generate readiness analysis using existing assessment data.
     const analysis = await readinessService.analyzeReadiness(
       req.user.id,
       candidateType
     );
 
+    // Do not generate or save a roadmap for an empty assessment.
+    if (analysis.overallScore === null) {
+      return res.status(400).json({
+        success: false,
+        error:
+          'No assessment data found. Please upload your resume, complete an interview, or complete a skill assessment first.',
+      });
+    }
+
+    // Retrieve the five most recent previous readiness assessments.
+    const previousAssessments = await Readiness.find({
+      userId: req.user.id,
+    })
+      .sort({ calculatedAt: -1 })
+      .limit(5)
+      .select(
+        'overallScore componentScores classification candidateType roadmap calculatedAt'
+      )
+      .lean();
+
+    // Collect completed roadmap tasks from previous assessments.
+    const completedTasks = [
+      ...new Set(
+        previousAssessments.flatMap((assessment) =>
+          (assessment.roadmap || [])
+            .filter((item) => item.completed)
+            .map((item) => item.title)
+        )
+      ),
+    ];
+
+    // Generate a roadmap using current and historical performance.
     const roadmap = await generateLearningRoadmap({
       candidateType,
       overallScore: analysis.overallScore,
@@ -34,16 +64,19 @@ const analyzeCandidateReadiness = async (req, res) => {
       weakAreas: analysis.weakAreas,
       missingSkills: analysis.missingSkills,
       aiAnalysis: analysis.aiAnalysis,
+
+      progressContext: {
+        previousAssessments: previousAssessments.map((assessment) => ({
+          overallScore: assessment.overallScore,
+          componentScores: assessment.componentScores,
+          classification: assessment.classification,
+          candidateType: assessment.candidateType,
+          calculatedAt: assessment.calculatedAt,
+        })),
+        completedTasks,
+      },
     });
 
-    // Do not save an empty assessment.
-    if (analysis.overallScore === null) {
-      return res.status(400).json({
-        success: false,
-        error:
-          'No assessment data found. Please upload your resume, complete an interview, or complete a skill assessment first.',
-      });
-    }
 
     const readiness = await Readiness.create({
       userId: req.user.id,
@@ -222,7 +255,6 @@ const updateRoadmapProgress = async (req, res) => {
     });
   }
 };
-
 
 module.exports = {
   analyzeCandidateReadiness,
