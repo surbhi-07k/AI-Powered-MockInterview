@@ -1,0 +1,1 @@
+const r=require('express').Router();const c=require('../controllers/challengeController');const {protect}=require('../middleware/auth');r.use(protect);r.get('/',c.list);r.post('/:id/submit',c.submit);r.get('/leaderboard',c.leaderboard);r.get('/stats',c.stats);module.exports=r;

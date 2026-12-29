@@ -1,0 +1,1 @@
+const r=require('express').Router();const c=require('../controllers/companyController');const {protect}=require('../middleware/auth');r.use(protect);r.get('/profiles',c.profiles);r.post('/start',c.start);r.post('/:id/answer/:index',c.answer);r.post('/:id/finish',c.finish);r.get('/history',c.history);module.exports=r;
